@@ -14,14 +14,15 @@
   </script>
   <meta name="theme-color" content="#0c121b">
   <link rel="icon" type="image/png" href="nj-fundamentals-mark.png?v=blue-gold-20261121">
-  <link rel="stylesheet" href="styles.css?v=scoring-1">
+  <link rel="stylesheet" href="styles.css?v=scoring-2">
   <script src="site-mode.js" defer></script>
   <script src="site-data.js" defer></script>
   <script src="website-publish.js" defer></script>
   <script src="data.js" defer></script>
   <script src="scoring.js?v=1" defer></script>
   <script src="upstox-scoring.js?v=2" defer></script>
-  <script src="scoring-ui.js?v=3" defer></script>
+  <script src="future-outlook.js?v=2" defer></script>
+  <script src="scoring-ui.js?v=5" defer></script>
   <script src="fundamentals-view.js?v=1" defer></script>
   <script src="upstox.js?v=3" defer></script>
 </head>
@@ -59,7 +60,7 @@
       <div class="hero-copy">
         <div class="eyebrow hero-label"><span></span> INDIAN EQUITY RESEARCH</div>
         <h1 id="page-title">NJ Fundamental Score<span class="hero-period">.</span></h1>
-        <p>Compare business quality, growth, financial strength and valuation across the Nifty 50.</p>
+        <p>Compare fundamentals, valuation and long-term business outlook across the Nifty 50.</p>
       </div>
       <img class="hero-logo" src="nj-fundamentals-logo.png?v=blue-gold-20261121" alt="" width="1536" height="1024" fetchpriority="high">
       <div class="hero-caption" aria-hidden="true">NFS <span>/</span> 100</div>
@@ -75,8 +76,8 @@
     </section>
     <section class="overview" aria-label="Nifty 50 scoring overview">
       <article><span class="stat-label">STOCKS COVERED</span><div class="stat-value" id="total-stocks"></div><span class="stat-note">Nifty 50 constituents</span></article>
-      <article><span class="stat-label">MEDIAN SCREENING SCORE</span><div class="stat-value" id="median-score"></div><span class="stat-note">Across scored companies only</span></article>
-      <article><span class="stat-label">SCORES 85 AND ABOVE</span><div class="stat-value" id="high-scores"></div><span class="stat-note">Indicative screening scores</span></article>
+      <article><span class="stat-label">MEDIAN NJ SCORE</span><div class="stat-value" id="median-score"></div><span class="stat-note">Across companies with a final score</span></article>
+      <article><span class="stat-label">NJ SCORES 85 AND ABOVE</span><div class="stat-value" id="high-scores"></div><span class="stat-note">Indicative screening scores</span></article>
     </section>
 
     <section id="screener" class="screener" aria-labelledby="screener-title">
@@ -85,7 +86,7 @@
         <h2 id="screener-title">Index constituents</h2></div>
         <label class="control index-control"><span>Index</span><select id="index-select" aria-label="Index"><option value="nifty50">Nifty 50</option></select></label>
       </div>
-      <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>Business strength + value at the latest price.</strong> Business fundamentals earn up to 60 points; latest-price earnings valuation earns up to 40. Expensive shares lose valuation points. Missing weight is never scaled up. Scores are research screens, with data gaps shown.</span></div>
+      <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>NJ Score averages Fundamentals and Future Perspective.</strong> Fundamentals includes earnings valuation at the latest available price. Future Perspective assesses structural demand, disruption and company execution over 3–5 years. Existing risk and data caps apply.</span></div>
       <div class="data-actions"><button type="button" id="refresh-prices">Refresh latest prices</button><span id="price-score-status" class="data-meta" role="status">Prices load automatically.</span></div>
       <p id="automatic-score-status" class="data-meta" role="status">Loading saved Upstox data… No data entry required.</p>
       <div class="table-card">
@@ -95,11 +96,11 @@
             <input type="search" id="search" aria-label="Search company or symbol" placeholder="Search company or symbol">
           </label>
           <label class="control"><span class="sr-only">Sector</span><select id="sector"><option value="">All sectors</option></select></label>
-          <label class="control sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="high">Score: high to low</option><option value="low">Score: low to high</option><option value="name">Company: A to Z</option></select></label>
+          <label class="control sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="high">NJ Score: high to low</option><option value="low">NJ Score: low to high</option><option value="outlook">Future Perspective: high to low</option><option value="fundamentals">Fundamentals: high to low</option><option value="name">Company: A to Z</option></select></label>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th scope="col">Company / latest price</th><th scope="col">Price-aware score <small>/ 100</small></th><th scope="col">What drives the score</th><th scope="col"><span class="sr-only">Company details</span></th></tr></thead>
+            <thead><tr><th scope="col">Company / latest price</th><th scope="col">Fundamentals <small>/ 100</small></th><th scope="col">Future Perspective <small>/ 100</small></th><th scope="col">NJ Score <small>/ 100</small></th><th scope="col">Fundamentals notes</th><th scope="col"><span class="sr-only">Company details</span></th></tr></thead>
             <tbody id="stock-rows"></tbody>
           </table>
           <div class="empty" id="empty" hidden><strong>No companies found</strong><p>Try a different search or clear your filters.</p><button type="button" id="reset">Clear filters</button></div>
@@ -118,8 +119,12 @@
     <div class="dialog-head"><span class="eyebrow">NFS <span class="footer-divider">/</span> SCORING MODEL</span><form method="dialog"><button type="submit" class="close" aria-label="Close methodology" autofocus>×</button></form></div>
     <div class="dialog-body">
       <h2 id="method-title">How NFS works</h2>
-      <h3>v2.0 — price-aware score</h3>
-      <p class="dialog-intro">The default headline now adds up to 60 business points and 40 valuation points. Business pillar proportions remain sector-specific, scaled to 60. The price multiple is latest traded Upstox price / latest annual diluted EPS, with the exchange trade time and financial year shown. It is not TTM or forward P/E. The sector's P/E anchors apply; mining, energy and cement use 25 / 18 / 12 / 8 / 5× at metric scores 0 / 25 / 50 / 75 / 100. Banks use 35 / 25 / 18 / 12 / 8× where no P/E anchors exist.</p>
+      <h3>NJ Score and Future Perspective</h3>
+      <p class="dialog-intro">NJ Score averages the Fundamentals and Future Perspective scores equally, then reapplies the existing risk or data cap. When Fundamentals is unavailable, Future Perspective is still shown and NJ Score is pending.</p>
+      <p class="dialog-intro">Future Perspective covers 3–5 years. Structural demand carries 30%, resilience to disruption carries 35%, and company execution carries 35%. Sector assumptions use 60% of their distance from a neutral 50. Dated disclosures can change the demand and resilience grades and earn execution credit. Company inputs revert to the sector baseline and neutral execution after one year. These grades are analyst judgments.</p>
+      <p class="dialog-intro">Published industry research informs demand and disruption. For IT services, the model counts 30% of positive execution points above neutral until independent evidence shows that new business or retained productivity savings outweigh pressure on legacy work. Scorecards show issuer and independent sources with their dates.</p>
+      <h3>Fundamentals and earnings valuation</h3>
+      <p class="dialog-intro">Fundamentals earns up to 60 business points and 40 valuation points. Business pillar proportions remain sector-specific, scaled to 60. The price multiple uses the latest traded Upstox price and annual diluted EPS, with the exchange trade time and financial year shown. The sector's P/E anchors apply. Mining, energy and cement use 25 / 18 / 12 / 8 / 5× at metric scores 0 / 25 / 50 / 75 / 100. Banks use 35 / 25 / 18 / 12 / 8× where no P/E anchors exist.</p>
       <p class="dialog-intro">Missing weights stay unearned and are never redistributed. A missing business pillar or total coverage below 80% caps the provisional score at 69. Business strength is shown separately as an observed-input diagnostic, along with its covered weight. A high business-strength score can coexist with an expensive-price score. Latest quotes refresh in one batch; quote downloads expire for scoring after 30 minutes, with a maximum last-trade age of seven days. Missing/invalid prices or EPS prevent a price-aware headline score.</p>
       <p class="dialog-intro">Bajaj Finance's confirmed June 2025 split/bonus factor is applied only to EPS years that still use the old share basis, with an implied-share consistency check. Other unresolved material EPS/PAT share-basis jumps are flagged rather than treated as poor earnings growth. M&M cash conversion uses matching standalone parent-company PAT and cash flow where available, so lending cash flows are not treated as automotive cash conversion.</p>
       <details class="model-spec"><summary>Previous available-data screen (v1.1, superseded)</summary>

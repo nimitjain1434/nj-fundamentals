@@ -15,19 +15,46 @@ const automaticRequests = new Map();
 const automaticErrors = new Map();
 let stopAutomaticDownloads = false;
 function resultFor(s){return automaticResults.get(s.symbol)||NJAutoScore.evaluate(s,{});}
-const byScore=(a,b)=>(resultFor(b).score??-1)-(resultFor(a).score??-1)||byName(a,b);
+function screenerResult(s) {
+  const fundamentals = resultFor(s);
+  const outlook = NJOutlook.evaluate(s, window.NJ_HOSTED ? NJSite.publishedAt || undefined : undefined);
+  return {...s, fundamentals, outlook, final: NJOutlook.combine(fundamentals, outlook)};
+}
+const descending = (getScore) => (a,b) => (getScore(b) ?? -1) - (getScore(a) ?? -1) || byName(a,b);
 const num=(n)=>Number(n.toFixed(2)).toString();
 const tone=(n)=>n>=70?"high":n>=55?"mid":"low";
 function badge(s){return `<span class="stock-mark" data-sector="${escape(s.sector)}" aria-hidden="true">${escape(s.symbol.slice(0,2))}</span>`;}
+function scoreBadge(score, pending = "Pending") {
+  return score === null ? `<span class="unscored">${escape(pending)}</span>`
+    : `<span class="score ${tone(score)}">${score}<small>/100</small></span>`;
+}
 function render(){
   const q=$("search").value.trim().toLowerCase();
-  const visible=stocks.filter((s)=>(!$("sector").value||s.sector===$("sector").value)&&`${s.name} ${s.symbol}`.toLowerCase().includes(q));
-  visible.sort({high:byScore,low:(a,b)=>(resultFor(a).score??Infinity)-(resultFor(b).score??Infinity)||byName(a,b),name:byName}[$("sort").value]);
-  $("stock-rows").innerHTML=visible.map((s)=>{const r=resultFor(s), downloaded=automaticPayloads.has(s.symbol), loading=automaticRequests.has(s.symbol);return `<tr data-symbol="${s.symbol}"><td><div class="company">${badge(s)}<div><strong>${escape(s.name)}</strong><div class="company-meta">${escape(s.symbol)} · ${escape(s.model)}</div>${r.price?.value>0?`<div class="price-inline">₹${num(r.price.value)} <small>${window.NJ_HOSTED?"at publication":"latest traded"}</small></div>`:""}</div></div></td><td>${r.score===null?`<span class="unscored">${loading?"Loading…":downloaded?"Price / data pending":"Awaiting download"}</span>`:`<span class="score ${tone(r.score)}">${r.score}<small>/100</small></span>`}<div class="data-meta">${r.coverage}% coverage · ${escape(r.status)}</div>${r.businessScore!==null?`<div class="mini-scores">Business ${r.businessScore} · Value ${r.valuationScore??"—"}</div>`:""}</td><td class="remark">${escape(automaticErrors.get(s.symbol)||(downloaded?r.band:"Financial data downloads automatically. No entry required."))}</td><td class="action"><button class="details-link" type="button" data-stock="${s.symbol}">Scorecard →</button></td></tr>`;}).join("");
+  const results = stocks.map(screenerResult);
+  const visible=results.filter((s)=>(!$("sector").value||s.sector===$("sector").value)&&`${s.name} ${s.symbol}`.toLowerCase().includes(q));
+  visible.sort({
+    high: descending((s) => s.final.score),
+    low: (a,b) => (a.final.score ?? Infinity) - (b.final.score ?? Infinity) || byName(a,b),
+    outlook: descending((s) => s.outlook.score),
+    fundamentals: descending((s) => s.fundamentals.score),
+    name: byName
+  }[$("sort").value]);
+  $("stock-rows").innerHTML=visible.map((s) => {
+    const {fundamentals: r, outlook, final} = s;
+    const downloaded = automaticPayloads.has(s.symbol), loading = automaticRequests.has(s.symbol);
+    const pending = loading ? "Loading…" : downloaded ? "Price / data pending" : "Awaiting download";
+    return `<tr data-symbol="${escape(s.symbol)}">
+      <td class="company-cell"><div class="company">${badge(s)}<div><strong>${escape(s.name)}</strong><div class="company-meta">${escape(s.symbol)} · ${escape(s.model)}</div>${r.price?.value>0?`<div class="price-inline">₹${num(r.price.value)} <small>${window.NJ_HOSTED?"at publication":"latest traded"}</small></div>`:""}</div></div></td>
+      <td class="fundamentals-cell">${scoreBadge(r.score, pending)}<div class="data-meta">${r.coverage}% coverage</div>${r.businessScore!==null?`<div class="mini-scores">Business ${r.businessScore} · Value ${r.valuationScore??"—"}</div>`:""}</td>
+      <td class="outlook-cell">${scoreBadge(outlook.score)}<div class="data-meta">${escape(outlook.basis)}</div></td>
+      <td class="final-cell">${scoreBadge(final.score)}${final.score !== final.average ? '<div class="data-meta">Capped</div>' : ""}</td>
+      <td class="remark">${escape(automaticErrors.get(s.symbol)||(downloaded?r.band:"Financial data downloads automatically."))}</td>
+      <td class="action"><button class="details-link" type="button" data-stock="${escape(s.symbol)}">Scorecard →</button></td></tr>`;
+  }).join("");
   $("empty").hidden=visible.length>0;$("row-count").textContent=`Showing ${visible.length} of ${stocks.length} companies`;
-  const scored=stocks.map(resultFor).filter((r)=>r.score!==null).sort((a,b)=>a.score-b.score), mid=Math.floor(scored.length/2);
-  $("total-stocks").textContent=stocks.length;$("median-score").textContent=!scored.length?"—":num(scored.length%2?scored[mid].score:(scored[mid-1].score+scored[mid].score)/2);
-  $("high-scores").textContent=scored.filter((r)=>r.score>=85).length;
+  const scored=results.map((s)=>s.final.score).filter((score)=>score!==null).sort((a,b)=>a-b), mid=Math.floor(scored.length/2);
+  $("total-stocks").textContent=stocks.length;$("median-score").textContent=!scored.length?"—":num(scored.length%2?scored[mid]:(scored[mid-1]+scored[mid])/2);
+  $("high-scores").textContent=scored.filter((score)=>score>=85).length;
 }
 function resultHTML(r){if(r.automatic)return automaticResultHTML(r);return `<div class="detail-score"><div><div class="eyebrow">NJ FUNDAMENTAL SCORE · v${r.version}</div><strong>${r.score??"—"}<small> / 100</small></strong></div><span class="demo-pill">${escape(r.status.toUpperCase())}</span></div><p class="dialog-intro"><strong>${escape(r.band)}</strong> · ${r.coverage}% of model weight covered. Input review is the user's assessment.</p>${r.flags.length?`<ul class="risk-flags">${r.flags.map((f)=>`<li>${escape(f)}</li>`).join("")}</ul>`:""}<div class="breakdown">${r.groups.map((g)=>`<div class="pillar"><div class="pillar-title"><strong>${g.name}</strong><span>${num(g.points)} / ${g.weight} points</span></div><div class="score-track ${tone(g.points/g.weight*100)}"><i style="width:${g.points/g.weight*100}%"></i></div><small class="data-meta">${num(g.covered)} / ${g.weight} weight covered</small></div>`).join("")}</div><p class="dialog-foot">${r.score===null?"Score requires ≥80% weight coverage, ≥50% in every pillar and all critical metrics. ":""}Missing weight earns no points and is never redistributed. Pillar points are before risk caps. ${r.score===null?"":`Before caps: ${num(r.earned)}; cap: ${r.cap}. `}No return forecast or buy/sell recommendation.</p>`;}
 function showManualDetail(s,notice=""){
@@ -53,10 +80,24 @@ function saveInputs(event){
   persist();render();showManualDetail(s,storageError||"Saved. Score and coverage updated.");detail.scrollTop=0;
 }
 
+function outlookHTML({fundamentals, outlook, final}) {
+  const link = ({url,label}) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
+  const calculation = final.score === null ? "NJ Score is pending until Fundamentals is available."
+    : `(${fundamentals.score} + ${outlook.score}) ÷ 2 = ${final.average}.${final.score !== final.average ? ` Existing cap: ${fundamentals.cap}.` : ""}`;
+  return `<div class="detail-score"><div><div class="eyebrow">NJ SCORE</div><strong>${final.score ?? "—"}<small> / 100</small></strong></div></div>
+  <p class="dialog-intro">${calculation}</p>
+  <h3>Future Perspective · ${outlook.score} / 100</h3>
+  <p class="data-meta">3–5 year outlook · ${escape(outlook.basis)}${outlook.evidence ? ` · Disclosure dated ${escape(outlook.evidence.date)}` : ""}</p>
+  ${outlook.factors.map((factor) => `<div class="auto-metric"><div class="pillar-title"><strong>${escape(factor.label)} · ${factor.weight}%</strong><span>${num(factor.grade)} / 100</span></div><p class="data-meta">${escape(factor.detail)}</p>${factor.adjustment ? `<p class="data-meta">${escape(factor.adjustment)}</p>` : ""}</div>`).join("")}
+  ${outlook.external ? `<h4>Independent company research</h4><p class="data-meta">${escape(outlook.external.detail)}</p><p class="outlook-source">${link(outlook.external.source)} · ${escape(outlook.external.date)}</p>` : ""}
+  ${outlook.industry ? `<p class="outlook-source">${link(outlook.industry.source)} · ${escape(outlook.industry.date)}</p>` : ""}
+  ${outlook.evidence ? `<p class="outlook-source">${link(outlook.evidence.source)}</p>` : ""}
+  ${outlook.sectorSource ? `<p class="outlook-source">${link(outlook.sectorSource)}</p>` : ""}`;
+}
 function automaticResultHTML(r){
   const date=(v)=>v?new Date(v*1000).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})+" IST":"Not downloaded";
   return `<div class="detail-score"><div><div class="eyebrow">PRICE-AWARE FUNDAMENTAL SCORE · v${r.version}</div><strong>${r.score??"—"}<small> / 100</small></strong></div><span class="demo-pill">${r.coverage<99.99?"PROVISIONAL":"SCREENING"}</span></div>
-  <div class="score-summary"><article><span>BUSINESS STRENGTH</span><strong>${r.businessScore??"—"}<small> / 100</small></strong><p>Observed financial metrics · ${num(r.businessCovered||0)} / 60 weight available</p></article><article><span>PRICE VALUE</span><strong>${r.valuationScore??"—"}<small> / 100</small></strong><p>40% of final score · lower earnings multiples score higher</p></article></div>
+  <div class="score-summary"><article><span>BUSINESS STRENGTH</span><strong>${r.businessScore??"—"}<small> / 100</small></strong><p>Observed financial metrics · ${num(r.businessCovered||0)} / 60 weight available</p></article><article><span>PRICE VALUE</span><strong>${r.valuationScore??"—"}<small> / 100</small></strong><p>40% of Fundamentals · lower earnings multiples score higher</p></article></div>
   <div class="price-summary"><div><span>Latest traded price</span><strong>${r.price?.value>0?`₹${num(r.price.value)}`:"Unavailable"}</strong></div><div><span>Price / annual EPS</span><strong>${r.price?.multiple>0?`${num(r.price.multiple)}×`:"Unavailable"}</strong></div><div><span>Annual diluted EPS</span><strong>${r.price?.eps>0?`₹${num(r.price.eps)}`:"Unavailable"}</strong></div></div>
   <p class="data-meta">Price last traded: ${escape(date(r.price?.tradeAt))}. Quote retrieved: ${escape(date(r.price?.fetched_at))}. Earnings year ended ${escape(r.price?.period||"not supplied")}. Annual EPS, not TTM or forecast EPS.</p>
   <p class="dialog-intro">${r.coverage}% weight coverage · ${r.rows.filter((m)=>m.grade!==null).length} of ${r.rows.length} inputs. ${escape(r.band)}.</p>
@@ -70,7 +111,8 @@ function automaticResultHTML(r){
 let activeAutomaticSymbol=null;
 function showDetail(s){
   activeAutomaticSymbol=s.symbol;
-  detailBody.innerHTML=`<div class="detail-name">${badge(s)}<div><h2 id="detail-title">${escape(s.name)}</h2><p>${escape(s.symbol)} · ${escape(s.model)}</p></div></div><p class="dialog-intro">Downloaded and calculated automatically. You do not need to enter any data.</p><p class="data-error" role="status">${escape(automaticErrors.get(s.symbol)||"")}</p>${automaticRequests.has(s.symbol)?'<p role="status">Downloading Upstox financials…</p>':""}${automaticResultHTML(resultFor(s))}<div class="data-actions"><button type="button" id="reload-auto-score">Refresh score from Upstox</button><button type="button" data-financials="${s.symbol}">View financial statements</button></div><details class="model-spec"><summary>Optional complete analyst model</summary><p class="dialog-intro">The full model needs supplementary filings. Manual entry is optional and is separate from the automatic screening score.</p><button type="button" id="open-manual-model">Open advanced analyst worksheet</button></details>`;
+  const result = screenerResult(s);
+  detailBody.innerHTML=`<div class="detail-name">${badge(s)}<div><h2 id="detail-title">${escape(s.name)}</h2><p>${escape(s.symbol)} · ${escape(s.model)}</p></div></div><p class="data-error" role="status">${escape(automaticErrors.get(s.symbol)||"")}</p>${automaticRequests.has(s.symbol)?'<p role="status">Downloading Upstox financials…</p>':""}${outlookHTML(result)}${automaticResultHTML(result.fundamentals)}<div class="data-actions"><button type="button" id="reload-auto-score">Refresh score from Upstox</button><button type="button" data-financials="${s.symbol}">View financial statements</button></div><details class="model-spec"><summary>Optional complete analyst model</summary><p class="dialog-intro">The full model needs supplementary filings. Manual entry is optional and is separate from the automatic screening score.</p><button type="button" id="open-manual-model">Open advanced analyst worksheet</button></details>`;
   if(window.NJ_HOSTED) $("reload-auto-score").hidden=true;
   $("reload-auto-score").addEventListener("click",()=>Promise.all([loadAutomatic(s,true),refreshPriceScores(true)]));
   $("open-manual-model").addEventListener("click",()=>{activeAutomaticSymbol=null;showManualDetail(s);});
@@ -103,7 +145,7 @@ async function startAutomaticScores(){
   try{
     const response=await NJSite.request('/api/scoring-cache',{cache:'no-store'});if(!response.ok)throw new Error(response.status===404?'This tab is connected to an older NJ server. Open the desktop shortcut again to restart it, then use the newly opened tab.':'The local scoring service could not load saved data. Reopen NJ Fundamentals from the desktop shortcut.');
     const payload=await response.json();for(const company of payload.companies||[])acceptAutomatic(company);
-    if(window.NJ_HOSTED){status.textContent=`Published snapshot · ${new Date(NJSite.publishedAt*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST. Scores use data available at publication, not live prices.`;return;}
+    if(window.NJ_HOSTED){status.textContent=`Published snapshot · ${new Date(NJSite.publishedAt*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST. Scores use data available at publication, not live prices.`;render();return;}
     const connection=await (await NJSite.request('/api/status',{cache:'no-store'})).json();
     if(!connection.configured){status.textContent='Cached scores are shown. Connect Upstox to download the remaining companies.';return;}
     await refreshPriceScores();
@@ -117,7 +159,7 @@ async function startAutomaticScores(){
     status.textContent=message;
     for(const s of stocks)if(!automaticPayloads.has(s.symbol))automaticErrors.set(s.symbol,message);
     render();
-    for(const cell of document.querySelectorAll('#stock-rows .unscored'))cell.textContent='Service unavailable';
+    for(const cell of document.querySelectorAll('#stock-rows .fundamentals-cell .unscored'))cell.textContent='Service unavailable';
   }
 }
 async function refreshPriceScores(force=false){

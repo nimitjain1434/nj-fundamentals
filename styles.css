@@ -110,7 +110,13 @@ h2 { margin: 5px 0 0; font-size: 29px; letter-spacing: -.045em; line-height: 1.1
 
 .table-wrap, .method-table { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
-.table-wrap table { min-width: 708px; }
+.table-wrap table { min-width: 812px; }
+.table-wrap th:first-child { width: 25%; }
+.table-wrap th:nth-child(2) { width: 16%; }
+.table-wrap th:nth-child(3) { width: 16%; }
+.table-wrap th:nth-child(4) { width: 12%; }
+.outlook-source { font-size: 12px; color: var(--accent); }
+.outlook-source a { text-decoration: underline; text-underline-offset: 3px; }
 thead { background: var(--raised); }
 th { color: #c9d7e7; font-size: 11px; font-weight: 750; letter-spacing: .035em; }
 th, td { padding: 10px 16px; border-bottom: 1px solid var(--soft-line); vertical-align: middle; }
@@ -263,17 +269,22 @@ h3 { margin: 18px 0 8px; font-size: 14px; }
   .search { max-width: none; flex: 1 0 100%; }
   .control select { font-size: 12px; }
   .table-wrap table { min-width: 0; table-layout: fixed; }
-  .table-wrap th:first-child { width: 57%; }
-  .table-wrap th:nth-child(2) { width: 43%; }
-  .table-wrap th:nth-child(n+3) { display: none; }
-  .table-wrap tr { display: grid; grid-template-columns: minmax(0, 1fr) 95px; align-items: center; }
-  .table-wrap th, .table-wrap td { width: auto !important; padding: 7px 9px; border: 0; }
+  .table-wrap th:nth-child(n+5), .table-wrap th small { display: none; }
+  .table-wrap tr { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); align-items: start; }
+  .table-wrap th, .table-wrap td { width: auto !important; padding: 7px 6px; border: 0; overflow-wrap: anywhere; }
+  .table-wrap th { font-size: 9px; align-self: end; letter-spacing: 0; }
+  .table-wrap .score { min-width: 0; font-size: 13px; }
+  .table-wrap .score small, .table-wrap .data-meta { font-size: 9px; }
+  .table-wrap .unscored { font-size: 10px; }
+  .table-wrap .mini-scores { display: none; }
   .table-wrap tbody tr { padding: 4px 0; border-bottom: 1px solid var(--line); }
   .table-wrap tbody tr:last-child { border: 0; }
-  .table-wrap td.remark { font-size: 11px; }
+  .table-wrap td.remark { grid-column: span 3; font-size: 11px; }
+  .table-wrap .details-link { padding-inline: 4px; white-space: normal; }
   .table-wrap .score-track { display: none; }
   .company strong { overflow-wrap: anywhere; }
-  .company { gap: 7px; }
+  .company { gap: 5px; }
+  .company .stock-mark { display: none; }
   .stock-mark { width: 27px; height: 27px; font-size: 10px; }
   .table-footer { padding: 9px; font-size: 10px; }
 }
