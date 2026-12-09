@@ -25,6 +25,24 @@
   <script src="scoring-ui.js?v=5" defer></script>
   <script src="fundamentals-view.js?v=1" defer></script>
   <script src="upstox.js?v=3" defer></script>
+  <style>
+    .moneycandle-credit {
+      box-sizing: border-box;
+      width: 100%;
+      padding: .45rem .75rem;
+      border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+      color: inherit;
+      font: 400 .8125rem/1.45 system-ui, sans-serif;
+      text-align: center;
+    }
+    .moneycandle-credit a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: .15em;
+    }
+    .moneycandle-credit a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -172,5 +190,6 @@
       <div id="financials-content"></div>
     </div>
   </dialog>
+  <footer class="moneycandle-credit">Developed and managed by <a href="https://moneycandle.in/">Money Candle Analytics</a></footer>
 </body>
 </html>
