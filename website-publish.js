@@ -7,11 +7,10 @@
     section.hidden = true;
     document.getElementById("data-settings").hidden = true;
     document.getElementById("refresh-financials").hidden = true;
-    document.getElementById("refresh-prices").hidden = true;
-    document.getElementById("price-score-status").textContent = "Published prices; see each scorecard for the exchange trade time.";
     document.querySelector(".status").textContent = "PUBLISHED SNAPSHOT";
     return;
   }
+  document.getElementById("price-tools").hidden = false;
   async function poll() {
     try {
       const response = await fetch("/api/website-status", {cache:"no-store"});

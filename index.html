@@ -14,10 +14,10 @@
   </script>
   <meta name="theme-color" content="#0c121b">
   <link rel="icon" type="image/png" href="nj-fundamentals-mark.png?v=blue-gold-20261121">
-  <link rel="stylesheet" href="styles.css?v=scoring-8">
+  <link rel="stylesheet" href="styles.css?v=scoring-10">
   <script src="site-mode.js" defer></script>
   <script src="site-data.js" defer></script>
-  <script src="website-publish.js" defer></script>
+  <script src="website-publish.js?v=2" defer></script>
   <script src="data.js" defer></script>
   <script src="scoring.js?v=2" defer></script>
   <script src="upstox-scoring.js?v=4" defer></script>
@@ -87,13 +87,13 @@
       <div class="hero-caption" aria-hidden="true">NFS <span>/</span> 100</div>
     </section>
 
-    <details class="table-card prompt-card" id="custom-stock">
+    <details class="table-card prompt-card" id="custom-stock" open>
       <summary>Analyze any stock and get an NJ Score</summary>
       <p class="data-meta">Enter a company or ticker, then copy the generated prompt into your AI chatbot to calculate the score.</p>
       <form id="stock-prompt-form" class="prompt-form">
         <label><span id="prompt-stock-label">Company or ticker</span><input id="prompt-stock" aria-labelledby="prompt-stock-label" type="text" maxlength="100" placeholder="e.g. NVDA" autocomplete="off" required></label>
-        <label><span id="prompt-exchange-label">Exchange</span><select id="prompt-exchange" aria-labelledby="prompt-exchange-label"><option value="Auto">Detect exchange</option><option>NSE</option><option>BSE</option><option>NASDAQ</option><option>NYSE</option><option>LSE</option><option>HKEX</option><option>Other</option></select></label>
-        <label><span id="prompt-model-label">Business model</span><select id="prompt-model" aria-labelledby="prompt-model-label"><option value="">Detect business model</option></select></label>
+        <label><span id="prompt-exchange-label">Exchange</span><select id="prompt-exchange" aria-labelledby="prompt-exchange-label"><option value="Auto">Auto detect exchange</option><option>NSE</option><option>BSE</option><option>NASDAQ</option><option>NYSE</option><option>LSE</option><option>HKEX</option><option>Other</option></select></label>
+        <label><span id="prompt-model-label">Business model</span><select id="prompt-model" aria-labelledby="prompt-model-label"><option value="">Auto detect business model</option></select></label>
         <button type="submit">Generate NJ prompt</button>
       </form>
       <div id="stock-prompt-result" hidden>
@@ -114,7 +114,7 @@
         <label class="control index-control"><span>Index</span><select id="index-select" aria-label="Index"><option value="nifty50">Nifty 50</option></select></label>
       </div>
       <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>NJ Score adds five weighted scores.</strong> Select an ⓘ to learn what a column means. Open any scorecard to see the calculation.</span></div>
-      <div class="data-actions"><button type="button" id="refresh-prices">Refresh latest prices</button><span id="price-score-status" class="data-meta" role="status">Prices load automatically.</span></div>
+      <div class="data-actions" id="price-tools" hidden><button type="button" id="refresh-prices">Refresh latest prices</button><span id="price-score-status" class="data-meta" role="status">Prices load automatically.</span></div>
       <div id="filing-tools" hidden>
         <div class="data-actions">
           <button type="button" id="reload-filings">Reload filing data</button>

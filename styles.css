@@ -83,8 +83,8 @@ nav button:hover, .site-footer button:hover { color: var(--accent); text-decorat
   margin: 0;
   padding-block: 11px;
   border-block: 1px solid #9c7840;
-  color: var(--ink);
-  font: italic 16px/1.55 Georgia, serif;
+  color: var(--gold);
+  font: italic 13px/1.55 Georgia, serif;
 }
 .hero-caption { position: absolute; right: 23px; bottom: 19px; padding: 6px 9px; border: 1px solid #596779; border-radius: 5px; background: var(--control); color: var(--gold); font: 700 11px/1 ui-monospace, Consolas, monospace; letter-spacing: .11em; }
 .hero-caption span { color: var(--muted); }
@@ -274,7 +274,7 @@ h3 { margin: 18px 0 8px; font-size: 14px; }
   .hero { min-height: 174px; align-items: flex-start; flex-direction: column; gap: 5px; padding: 19px 17px 14px; margin-top: 15px; }
   .hero-logo { width: 140px; margin-inline-end: 0; }
   .hero-art { width: 65%; opacity: .28; }
-  .hero-message { font-size: 15px; }
+  .hero-message { font-size: 12px; }
   .hero-caption { bottom: 8px; right: 10px; font-size: 9px; }
   .screener { margin-top: 23px; }
   .section-top h2 { font-size: 22px; }
