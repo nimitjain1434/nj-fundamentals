@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore a sector-aware fundamental score for every Nifty 50 stock.">
+  <meta name="description" content="Compare Nifty 50 companies using the NJ Score, a rating out of 100 that combines company fundamentals and future prospects.">
   <title>NJ Fundamental Score (NFS)</title>
   <script>
     const launchUrl = new URL(window.location.href);
@@ -14,16 +14,19 @@
   </script>
   <meta name="theme-color" content="#0c121b">
   <link rel="icon" type="image/png" href="nj-fundamentals-mark.png?v=blue-gold-20261121">
-  <link rel="stylesheet" href="styles.css?v=scoring-2">
+  <link rel="stylesheet" href="styles.css?v=scoring-8">
   <script src="site-mode.js" defer></script>
   <script src="site-data.js" defer></script>
   <script src="website-publish.js" defer></script>
   <script src="data.js" defer></script>
-  <script src="scoring.js?v=1" defer></script>
-  <script src="upstox-scoring.js?v=2" defer></script>
-  <script src="future-outlook.js?v=2" defer></script>
-  <script src="scoring-ui.js?v=5" defer></script>
+  <script src="scoring.js?v=2" defer></script>
+  <script src="upstox-scoring.js?v=4" defer></script>
+  <script src="future-outlook.js?v=4" defer></script>
   <script src="fundamentals-view.js?v=1" defer></script>
+  <script src="evidence.js?v=1" defer></script>
+  <script src="nj-ranking.js?v=5" defer></script>
+  <script src="stock-prompt.js?v=3" defer></script>
+  <script src="scoring-ui.js?v=11" defer></script>
   <script src="upstox.js?v=3" defer></script>
   <style>
     .moneycandle-credit {
@@ -78,34 +81,42 @@
       <div class="hero-copy">
         <div class="eyebrow hero-label"><span></span> INDIAN EQUITY RESEARCH</div>
         <h1 id="page-title">NJ Fundamental Score<span class="hero-period">.</span></h1>
-        <p>Compare fundamentals, valuation and long-term business outlook across the Nifty 50.</p>
+        <p class="hero-message">“The NJ Score rates a company out of 100 based on its business quality, share price relative to its financials, future prospects, financial strength and how it is run. Use it to compare Nifty 50 companies and see which ones are worth a closer look.”</p>
       </div>
       <img class="hero-logo" src="nj-fundamentals-logo.png?v=blue-gold-20261121" alt="" width="1536" height="1024" fetchpriority="high">
       <div class="hero-caption" aria-hidden="true">NFS <span>/</span> 100</div>
     </section>
 
-    <section class="data-connection" aria-label="Financial data connection">
-      <div><strong>Company financials · Upstox</strong><p id="connection-state" role="status">Checking local connection…</p></div>
-      <button type="button" id="open-financials">Explore financials</button>
-    </section>
+    <details class="table-card prompt-card" id="custom-stock">
+      <summary>Analyze any stock and get an NJ Score</summary>
+      <p class="data-meta">Enter a company or ticker, then copy the generated prompt into your AI chatbot to calculate the score.</p>
+      <form id="stock-prompt-form" class="prompt-form">
+        <label><span id="prompt-stock-label">Company or ticker</span><input id="prompt-stock" aria-labelledby="prompt-stock-label" type="text" maxlength="100" placeholder="e.g. NVDA" autocomplete="off" required></label>
+        <label><span id="prompt-exchange-label">Exchange</span><select id="prompt-exchange" aria-labelledby="prompt-exchange-label"><option value="Auto">Detect exchange</option><option>NSE</option><option>BSE</option><option>NASDAQ</option><option>NYSE</option><option>LSE</option><option>HKEX</option><option>Other</option></select></label>
+        <label><span id="prompt-model-label">Business model</span><select id="prompt-model" aria-labelledby="prompt-model-label"><option value="">Detect business model</option></select></label>
+        <button type="submit">Generate NJ prompt</button>
+      </form>
+      <div id="stock-prompt-result" hidden>
+        <label class="score-label" for="stock-prompt-text">NJ analysis prompt</label>
+        <textarea id="stock-prompt-text" rows="10" readonly spellcheck="false"></textarea>
+        <div class="data-actions"><button type="button" id="copy-stock-prompt">Copy NJ analysis prompt</button></div>
+      </div>
+      <p id="stock-prompt-message" class="data-meta" role="status"></p>
+    </details>
     <section class="data-connection" id="website-publishing" aria-label="Website publishing">
       <div><strong>Online website</strong><p id="website-publish-status" role="status">Refresh all company data and publish a new snapshot. This can take several minutes.</p></div>
       <button type="button" id="publish-website">Refresh &amp; publish website</button>
     </section>
-    <section class="overview" aria-label="Nifty 50 scoring overview">
-      <article><span class="stat-label">STOCKS COVERED</span><div class="stat-value" id="total-stocks"></div><span class="stat-note">Nifty 50 constituents</span></article>
-      <article><span class="stat-label">MEDIAN NJ SCORE</span><div class="stat-value" id="median-score"></div><span class="stat-note">Across companies with a final score</span></article>
-      <article><span class="stat-label">NJ SCORES 85 AND ABOVE</span><div class="stat-value" id="high-scores"></div><span class="stat-note">Indicative screening scores</span></article>
-    </section>
-
     <section id="screener" class="screener" aria-labelledby="screener-title">
       <div class="section-top">
         <div><div class="eyebrow section-label">01 <span></span> STOCK SCREENER</div>
         <h2 id="screener-title">Index constituents</h2></div>
         <label class="control index-control"><span>Index</span><select id="index-select" aria-label="Index"><option value="nifty50">Nifty 50</option></select></label>
       </div>
-      <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>NJ Score averages Fundamentals and Future Perspective.</strong> Fundamentals includes earnings valuation at the latest available price. Future Perspective assesses structural demand, disruption and company execution over 3–5 years. Existing risk and data caps apply.</span></div>
+      <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>NJ Score adds five weighted scores.</strong> Select an ⓘ to learn what a column means. Open any scorecard to see the calculation.</span></div>
       <div class="data-actions"><button type="button" id="refresh-prices">Refresh latest prices</button><span id="price-score-status" class="data-meta" role="status">Prices load automatically.</span></div>
+      <div class="data-actions"><button type="button" id="reload-filings">Reload filing data</button><button type="button" id="copy-ai-refresh" hidden>Copy AI refresh request</button><span id="filing-status" class="data-meta" role="status"></span></div>
+      <p id="ai-refresh-note" class="data-meta" role="status" hidden></p>
       <p id="automatic-score-status" class="data-meta" role="status">Loading saved Upstox data… No data entry required.</p>
       <div class="table-card">
         <div class="controls">
@@ -114,17 +125,23 @@
             <input type="search" id="search" aria-label="Search company or symbol" placeholder="Search company or symbol">
           </label>
           <label class="control"><span class="sr-only">Sector</span><select id="sector"><option value="">All sectors</option></select></label>
-          <label class="control sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="high">NJ Score: high to low</option><option value="low">NJ Score: low to high</option><option value="outlook">Future Perspective: high to low</option><option value="fundamentals">Fundamentals: high to low</option><option value="name">Company: A to Z</option></select></label>
+          <label class="control compare-weights" id="compare-weights-control" hidden><input type="checkbox" id="compare-weights"> Compare with previous weights</label>
+          <label class="control sort-control"><span class="sr-only">Sort by</span><select id="sort"><option value="high">NJ Score: high to low</option><option value="low">NJ Score: low to high</option><option value="quality">Business Quality: high to low</option><option value="valuation">Valuation: high to low</option><option value="outlook">Future Perspective: high to low</option><option value="resilience">Financial Resilience: high to low</option><option value="governance">Governance: high to low</option><option value="name">Company: A to Z</option></select></label>
         </div>
-        <div class="table-wrap">
+        <p class="score-scroll-hint">Scroll across to see all five scores and the final NJ Score.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Nifty 50 company scores">
           <table>
-            <thead><tr><th scope="col">Company / latest price</th><th scope="col">Fundamentals <small>/ 100</small></th><th scope="col">Future Perspective <small>/ 100</small></th><th scope="col">NJ Score <small>/ 100</small></th><th scope="col">Fundamentals notes</th><th scope="col"><span class="sr-only">Company details</span></th></tr></thead>
+            <thead><tr id="score-headers"></tr></thead>
             <tbody id="stock-rows"></tbody>
           </table>
-          <div class="empty" id="empty" hidden><strong>No companies found</strong><p>Try a different search or clear your filters.</p><button type="button" id="reset">Clear filters</button></div>
+          <div class="empty" id="empty" hidden><strong id="empty-title">No companies found</strong><p id="empty-message">Try a different search or clear your filters.</p><button type="button" id="reset">Clear filters</button></div>
         </div>
         <div class="table-footer"><span id="row-count" role="status"></span><a href="https://oicharts.com/indices/nifty-50" target="_blank" rel="noopener noreferrer">Constituent snapshot · 9 Nov 2026 ↗</a></div>
       </div>
+    </section>
+    <section class="data-connection" aria-label="Company financials">
+      <div><strong>Company financials · Upstox</strong><p id="connection-state" role="status">Checking local connection…</p></div>
+      <button type="button" id="open-financials">Explore financials</button>
     </section>
     <footer class="site-footer"><span>NJ Fundamentals <span class="footer-divider">/</span> NFS prototype</span><button type="button" id="method-footer">Scoring methodology ↗</button></footer>
   </main>
@@ -136,34 +153,22 @@
   <dialog id="method" aria-labelledby="method-title">
     <div class="dialog-head"><span class="eyebrow">NFS <span class="footer-divider">/</span> SCORING MODEL</span><form method="dialog"><button type="submit" class="close" aria-label="Close methodology" autofocus>×</button></form></div>
     <div class="dialog-body">
-      <h2 id="method-title">How NFS works</h2>
-      <h3>NJ Score and Future Perspective</h3>
-      <p class="dialog-intro">NJ Score averages the Fundamentals and Future Perspective scores equally, then reapplies the existing risk or data cap. When Fundamentals is unavailable, Future Perspective is still shown and NJ Score is pending.</p>
-      <p class="dialog-intro">Future Perspective covers 3–5 years. Structural demand carries 30%, resilience to disruption carries 35%, and company execution carries 35%. Sector assumptions use 60% of their distance from a neutral 50. Dated disclosures can change the demand and resilience grades and earn execution credit. Company inputs revert to the sector baseline and neutral execution after one year. These grades are analyst judgments.</p>
-      <p class="dialog-intro">Published industry research informs demand and disruption. For IT services, the model counts 30% of positive execution points above neutral until independent evidence shows that new business or retained productivity savings outweigh pressure on legacy work. Scorecards show issuer and independent sources with their dates.</p>
-      <h3>Fundamentals and earnings valuation</h3>
-      <p class="dialog-intro">Fundamentals earns up to 60 business points and 40 valuation points. Business pillar proportions remain sector-specific, scaled to 60. The price multiple uses the latest traded Upstox price and annual diluted EPS, with the exchange trade time and financial year shown. The sector's P/E anchors apply. Mining, energy and cement use 25 / 18 / 12 / 8 / 5× at metric scores 0 / 25 / 50 / 75 / 100. Banks use 35 / 25 / 18 / 12 / 8× where no P/E anchors exist.</p>
-      <p class="dialog-intro">Missing weights stay unearned and are never redistributed. A missing business pillar or total coverage below 80% caps the provisional score at 69. Business strength is shown separately as an observed-input diagnostic, along with its covered weight. A high business-strength score can coexist with an expensive-price score. Latest quotes refresh in one batch; quote downloads expire for scoring after 30 minutes, with a maximum last-trade age of seven days. Missing/invalid prices or EPS prevent a price-aware headline score.</p>
-      <p class="dialog-intro">Bajaj Finance's confirmed June 2025 split/bonus factor is applied only to EPS years that still use the old share basis, with an implied-share consistency check. Other unresolved material EPS/PAT share-basis jumps are flagged rather than treated as poor earnings growth. M&M cash conversion uses matching standalone parent-company PAT and cash flow where available, so lending cash flows are not treated as automotive cash conversion.</p>
-      <details class="model-spec"><summary>Previous available-data screen (v1.1, superseded)</summary>
-      <h3>Automatic Upstox screen — the default score</h3>
-      <p class="dialog-intro">The screener downloads existing Upstox data automatically. Its available-data variant uses reported ROCE/ROE, revenue/EPS growth, quick ratio/equity funding, operating cash conversion/history and reported P/E/EV-to-EBITDA. Banks use ROA/ROE, PAT/EPS growth, net NPA/capital where available, NIM/CASA and reported P/B adjusted for ROE plus P/E. It does not call PBT operating profit, total liabilities debt, or a current ratio a historical median.</p>
-      <p class="dialog-intro">Automatic score = points earned on available inputs ÷ available weight × 100, then apply known risk caps. It requires ≥50% weight, four metrics and three pillars. Missing metrics are excluded from this partial calculation and coverage is displayed. These indicative scores are separate from the complete model below; governance, cycle normalization and specialist disclosures remain incomplete. Missing insurer VNB/solvency/embedded-value data can prevent an insurer score. Provider ratio effective dates/basis are not supplied; retrieval dates are shown without inventing price dates. Downloads older than seven days are not scored.</p>
-      </details><h3>Complete analyst model — optional supplementary analysis</h3>
-      <p class="dialog-intro">Five pillars, 20 business models, ten metrics per model. Each pillar splits its weight 60:40 between two metrics. Governance and exceptional risks apply score caps.</p>
-      <div class="demo-note">These are initial NJ analyst assumptions, not a backtested model. Thresholds are absolute scoring anchors, not peer averages or regulatory requirements. Compare scores within the same business model.</div>
-      <h3>Sector weights</h3>
-      <div class="method-table"><table><thead><tr><th>Scorecard</th><th>Profitability</th><th>Growth</th><th>Balance sheet</th><th>Cash / durability</th><th>Valuation</th></tr></thead><tbody id="method-rows"></tbody></table></div>
-      <h3>Calculation and interpretation</h3>
-      <p class="dialog-intro">Each metric is interpolated linearly between values assigned 0, 25, 50, 75 and 100; scores clamp at the endpoints. Points = metric score × weight / 100. E.g. a 75 metric score at 15% weight earns 11.25 points. Add points, apply the lowest risk cap, then round once to one decimal.</p>
-      <p class="dialog-intro">85–100 exceptional; 70–84.9 strong; 55–69.9 mixed; 40–54.9 weak; below 40 high risk / weak. These describe fundamentals and valuation, not expected returns or buy/sell recommendations.</p>
-      <h3>Data and risk rules</h3>
-      <p class="dialog-intro">Publish only with ≥80% weight coverage, ≥50% of every pillar and every critical (*) metric. Missing weight earns no points and is never redistributed. Partial coverage is provisional. Source references, valid reporting dates and user review are mandatory. Financial inputs expire after 550 days, valuation fundamentals after 200 days, prices after 7 days.</p>
-      <p class="dialog-intro">A governance review needs evidence and a date within 100 days. Unknown risk caps the score at 69; material concerns at 59; default, adverse audit, insolvency, non-positive equity or a negative regulatory capital buffer at 39. Interest coverage below 1×, net NPA ≥4% or net debt / EBITDA ≥5× caps at 49. Lowest cap wins. These risk triggers are NJ assumptions.</p>
-      <h3>All metric weights, definitions and scoring anchors</h3>
-      <div id="model-specs"></div>
-      <h3>Research basis</h3>
-      <p class="dialog-intro">The framework draws on <a href="https://www.msci.com/indexes/group/quality-indexes" target="_blank" rel="noopener noreferrer">MSCI quality concepts</a>, <a href="https://www.rbi.org.in/Scripts/PublicationReportDetails.aspx?ID=1327&UrlPage=" target="_blank" rel="noopener noreferrer">RBI banking soundness dimensions</a>, <a href="https://lifeinscouncil.org/consumers/InvestingInInsuranceCompanies" target="_blank" rel="noopener noreferrer">life-insurer solvency disclosures</a>, and <a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/evaluating-quality-financial-reports" target="_blank" rel="noopener noreferrer">CFA Institute reporting-quality analysis</a>. Exact weights, anchors, coverage rules and caps are NJ's own design. Regulatory minima must be verified for each entity and date.</p>
+      <h2 id="method-title">How NJ Score works</h2>
+      <p class="dialog-intro">Multiply each score by its weight and add the five results. The scorecard shows every number used in that calculation.</p>
+      <div id="method-scores"></div>
+      <h3>When some figures are missing</h3>
+      <p class="dialog-intro">Missing financial figures add no points. When too little financial information is available, NJ Score is pending. An unreviewed Governance score temporarily uses 50 and adds 5 points. The app labels that result provisional.</p>
+      <h3>Example</h3>
+      <p class="dialog-intro">Scores of 80, 70, 60, 90 and 40 contribute 16 + 10.5 + 27 + 9 + 4 = 66.5 points out of 100.</p>
+    </div>
+  </dialog>
+  <dialog id="score-explainer" aria-labelledby="score-explainer-title">
+    <div class="dialog-head"><span class="eyebrow">ABOUT THIS SCORE</span><form method="dialog"><button type="submit" class="close" aria-label="Close explanation" autofocus>×</button></form></div>
+    <div class="dialog-body">
+      <h2 id="score-explainer-title">About this score</h2>
+      <p id="score-explainer-question" class="dialog-intro"></p>
+      <p id="score-explainer-method" class="dialog-intro"></p>
+      <p id="score-explainer-weight" class="data-meta"></p>
     </div>
   </dialog>
   <dialog id="connection-dialog" aria-labelledby="connection-title">

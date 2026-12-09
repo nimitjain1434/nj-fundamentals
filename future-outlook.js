@@ -160,7 +160,106 @@ const NJOutlook = (() => {
     return {score: Math.min(average, fundamentals.cap), average};
   }
 
-  return {evaluate, combine};
+  const rubric = [
+    {id:"moat", label:"Competitive moat", weight:30, previousWeight:35,
+      question:"Can the company defend customers, market share and economics through switching costs, scale, distribution, cost advantage or barriers to entry?"},
+    {id:"demand", label:"Demand and disruption", weight:40, previousWeight:25,
+      question:"Which end markets grow or shrink in the next 3–5 years, and how much of current profit is exposed to substitution, regulation or insourcing?"},
+    {id:"execution", label:"Execution and capital allocation", weight:20, previousWeight:25,
+      question:"Has management converted opportunities into profitable growth? Assess investment returns, disciplined distributions, acquisitions and delivery against prior commitments."},
+    {id:"risk", label:"Forward risks and controls", weight:10, previousWeight:15,
+      question:"How well can management control material risks to future earnings, including policy, concentration, execution and operational risk? A higher grade means more manageable risks."}
+  ];
+  const anchors = "0 severe or deteriorating, 25 weak, 50 mixed, 75 strong with measurable evidence, 100 exceptional and independently corroborated across cycles. Use intermediate grades when the evidence supports them.";
+  const evidencePoint = (grade, detail) => ({grade, detail});
+  const coalDemand = source("IEA Electricity 2026 supply outlook", "https://www.iea.org/reports/electricity-2026/supply");
+  const gcc = source("Nasscom–Zinnov FY2026 GCC research", "https://zinnov.com/centers-of-excellence/zinnov-nasscom-india-gcc-landscape-2026-report/");
+  const coal = companies.COALINDIA.source;
+  const coalDividend = source("Coal India FY2026 dividend filing", "https://nsearchives.nseindia.com/corporate/COALINDIA_01092026125837_Results.pdf#page=4");
+  const airtel = source("Airtel Q2 FY27 results", "https://assets.airtel.in/static-assets/cms/investor/docs/quarterly_results/2026-27/Q2/Press-Release.pdf");
+  const sbi = source("SBI Q2 FY27 analyst presentation", "https://sbi.bank.in/documents/17836/1275616/SBI%2BAnalyst%2BPresentation%2BQ2FY27_03112026.pdf/f1632614-c85d-6bb0-d5dd-3a600e6b6b21?t=1793695579455");
+  const dsib = source("RBI’s 2026 D-SIB list", "https://www.rbi.org.in/Scripts/FS_PressRelease.aspx?prid=64025");
+  const itDemand = evidencePoint(30, "AI can shrink paid routine development, testing and maintenance. Client-owned global capability centres can absorb work. Integration and regulated enterprise systems provide a counterweight.");
+  const vintage = {
+    COALINDIA: {
+      date:"2026-11-28", sources:[coal,coalDividend,coalDemand],
+      moat:evidencePoint(85,"The scale of coal production and established supply relationships protect the existing franchise. This advantage depends on customers continuing to need coal."),
+      demand:evidencePoint(35,"Rising electricity demand supports coal volumes in the medium term. Renewables are expected to capture a larger share of incremental demand, limiting long-term growth."),
+      execution:evidencePoint(45,"The dividend returns cash to shareholders. Diversification needs evidence of a meaningful contribution from new activities before it raises the growth grade."),
+      risk:evidencePoint(45,"Concentration in coal and exposure to transition policy constrain the outlook. Domestic energy security provides some support."),
+      trigger:"Sustained market-share losses would weaken the moat. Commercial returns from diversification or durable growth in coal offtake would improve the assessment."
+    },
+    BHARTIARTL: {
+      date:"2026-11-05", sources:[airtel],
+      moat:evidencePoint(80,"Licensed spectrum, network investment and a large customer base make national coverage difficult for a new competitor to replicate."),
+      demand:evidencePoint(80,"Mobile data, broadband and enterprise connectivity support demand. The grade reflects observed subscriber and monetization trends alongside future connectivity needs."),
+      execution:evidencePoint(70,"India mobile revenue grew 10.1% year over year and average revenue per user rose to ₹271. Cash generation after network and spectrum investment remains the test."),
+      risk:evidencePoint(60,"Spectrum obligations, recurring network capex and tariff competition can absorb the benefits of higher usage."),
+      trigger:"Higher revenue per user alongside stronger after-investment cash flow would improve the grade. Higher traffic with flat cash generation would weaken it."
+    },
+    SBIN: {
+      date:"2026-11-23", sources:[sbi,dsib],
+      moat:evidencePoint(85,"Around ₹63 lakh crore of deposits and extensive physical and digital distribution give SBI a large funding and customer franchise."),
+      demand:evidencePoint(65,"Domestic credit and financial inclusion provide growth opportunities. Deposit competition and the credit cycle constrain how much of that demand translates into returns."),
+      execution:evidencePoint(75,"SBI reported 11.1 crore registered YONO users and deposit growth of 12.27% year over year. Active engagement and funding economics matter more than registrations alone."),
+      risk:evidencePoint(65,"The RBI requires an additional capital buffer for SBI. Asset quality across a credit downturn and operational controls remain important for equity investors."),
+      trigger:"A durable funding-cost advantage and continued digital adoption would support the grade. Rising credit losses or persistent funding pressure would weaken it."
+    },
+    TCS: {
+      date:"2026-11-28", sources:[companies.TCS.source, companyResearch.TCS.source, tech, gcc],
+      moat:evidencePoint(65,"Deep client relationships and integrated enterprise systems support retention. Labor cost and staffing scale are less durable advantages as software delivery becomes automated."),
+      demand:itDemand,
+      execution:evidencePoint(50,"Reported AI revenue establishes commercial activity. Evidence that new work or retained savings offsets pressure on legacy revenue and margins remains incomplete."),
+      risk:evidencePoint(40,"AI-led contract repricing and client insourcing can reset economics when contracts renew. Enterprise outsourcing and long-lived integrations provide some protection."),
+      trigger:"Repeated evidence that contracted AI work and retained productivity gains exceed lost legacy profit would improve execution and risk grades."
+    },
+    INFY: {
+      date:"2026-11-28", sources:[companies.INFY.source, companyResearch.INFY.source, tech, gcc],
+      moat:evidencePoint(60,"Established delivery relationships and enterprise expertise support retention. Competitive bids and client-owned capability centres limit pricing power."),
+      demand:itDemand,
+      execution:evidencePoint(45,"Management’s AI revenue disclosure shows activity. The October guidance cut alongside reported pricing pressure weakens the case for a net earnings benefit."),
+      risk:evidencePoint(40,"Routine services exposure and client insourcing raise renewal and pricing risk. Complex enterprise integration still needs scale and accountability."),
+      trigger:"Evidence of sustained AI contract margins and net profit growth after legacy repricing would improve the outlook."
+    },
+    "M&M": {
+      date:"2026-11-05", sources:[companies["M&M"].source,iea],
+      moat:evidencePoint(70,"SUV market position and established distribution support scale. EV competition can change the economics of that advantage."),
+      demand:evidencePoint(75,"EV adoption creates a product growth opportunity alongside demand for SUVs and farm equipment."),
+      execution:evidencePoint(80,companies["M&M"].detail),
+      risk:evidencePoint(55,"Margins and returns on new capacity depend on competition, battery economics and sustained volumes."),
+      trigger:"Sustained EV adoption with attractive returns on invested capital would support a higher grade."
+    }
+  };
+
+  function evaluateReviewed(stock, asOf=Date.now()/1000, previous=evaluate(stock,asOf)) {
+    const has = (map,key) => Object.hasOwn(map,key) ? map[key] : null;
+    const corporate = current(has(vintage,stock.symbol),asOf);
+    const sector = evaluate({...stock,symbol:""},asOf);
+    // Retain existing verified execution observations for partially reviewed
+    // names. Missing company grades remain identifiable in the scorecard.
+    const partialExecution = previous.evidence?.execution !== undefined ? previous.factors[2] : null;
+    const fallback = {
+      moat:{grade:50, detail:"Company moat is unassessed. The calculation uses the neutral midpoint."},
+      demand:sector.factors[0],
+      execution:{grade:50, detail:"Company execution and capital allocation are unassessed. The calculation uses the neutral midpoint."},
+      risk:sector.factors[1]
+    };
+    const factors = rubric.map(({id,label,weight,previousWeight}) => {
+      const reviewed = corporate?.[id] ?? (id === "execution" ? partialExecution : null);
+      const basis = reviewed ? "Company evidence" : id === "moat" || id === "execution" ? "Unassessed" : "Sector baseline";
+      return {...(reviewed ?? fallback[id]), label, weight, previousWeight, basis};
+    });
+    const score = round(factors.reduce((sum,item) => sum+item.grade*item.weight/100,0));
+    const coverage = factors.reduce((sum,item) => sum+(item.basis === "Company evidence" ? item.weight : 0),0);
+    const basis = coverage === 100 ? "Company review" : coverage ? "Partial company review" : "Sector baseline";
+    const previousScore = round(factors.reduce((sum,item) => sum+item.grade*item.previousWeight/100,0));
+    return {score, basis, coverage, factors, evidence:corporate || previous.evidence,
+      trigger:corporate?.trigger, sources:corporate?.sources ?? [],
+      sectorSource:corporate ? null : sector.sectorSource,
+      industry:corporate ? null : sector.industry, previousScore};
+  }
+
+  return {evaluate, evaluateReviewed, combine, rubric, anchors};
 })();
 
 if (typeof module !== "undefined") module.exports = NJOutlook;

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "figures": [
+    {
+      "symbol": "BAJFINANCE",
+      "metric": "netNpa",
+      "period": "2026-09-30",
+      "value": 0.42,
+      "unit": "%",
+      "basis": "consolidated",
+      "detail": "The Q2 FY27 consolidated investor presentation reports net non-performing assets at 0.42% for 30 September 2026.",
+      "source": {
+        "title": "Bajaj Finance Q2 FY27 consolidated lead indicators",
+        "published": "2026-10-19",
+        "url": "https://nsearchives.nseindia.in/corporate/BAJFINANCE_19102026172612_SEIntimation_InvestorPPT_19102026.pdf#page=8"
+      }
+    },
+    {
+      "symbol": "SHRIRAMFIN",
+      "metric": "netNpa",
+      "period": "2026-09-30",
+      "value": 2.31,
+      "unit": "%",
+      "basis": "regulated parent",
+      "detail": "The board filing reports 2.31% net NPA in the regulated lender's standalone additional disclosures. Its consolidated table marks this ratio not applicable. This score grades loan quality at Shriram Finance Limited itself.",
+      "source": {
+        "title": "Shriram Finance Q2 FY27 exchange filing · standalone disclosed ratios",
+        "published": "2026-10-23",
+        "url": "https://nsearchives.nseindia.com/corporate/Mathew_23102026152453_OutcomeofBoardMeetingOct23.pdf"
+      }
+    },
+    {
+      "symbol": "COALINDIA",
+      "metric": "operatingCash",
+      "period": "2026-03-31",
+      "value": 43214.6,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "detail": "Net cash generated from operating activities after tax in the audited consolidated cash flow statement.",
+      "source": {
+        "title": "Coal India audited FY26 consolidated cash flow",
+        "published": "2026-04-27",
+        "url": "https://nsearchives.nseindia.com/corporate/COALINDIA_27042026202823_result_final.pdf#page=13"
+      }
+    },
+    {
+      "symbol": "COALINDIA",
+      "metric": "operatingCash",
+      "period": "2025-03-31",
+      "value": 30236.9,
+      "replaces": 29199.7,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "detail": "The FY26 audited cash flow explicitly restates FY25 to ₹30,236.90 crore. The earlier Upstox value was ₹29,199.70 crore.",
+      "source": {
+        "title": "Coal India audited FY26 consolidated cash flow · FY25 restated column",
+        "published": "2026-04-27",
+        "url": "https://nsearchives.nseindia.com/corporate/COALINDIA_27042026202823_result_final.pdf#page=13"
+      }
+    },
+    {
+      "symbol": "EICHERMOT",
+      "metric": "operatingCash",
+      "period": "2026-03-31",
+      "value": 4804.84,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "detail": "Net cash flow from operating activities after tax in the audited consolidated cash flow statement.",
+      "source": {
+        "title": "Eicher Motors audited FY26 consolidated cash flow",
+        "published": "2026-05-22",
+        "url": "https://nsearchives.nseindia.com/corporate/EICHERMOT_22052026165311_EMLOutcomeofBoardMeetingMay222026Signed.pdf#page=15"
+      }
+    }
+  ],
+  "governance": [
+    {
+      "symbol": "SBIN",
+      "status": "inconclusive",
+      "through": "2026-11-03",
+      "checked": "2026-12-09",
+      "detail": "The September filing records a negative response for board composition against the standard listing rule, while SBI identifies its own statutory board framework and its statutory auditors gave an unmodified limited review for the quarter. These checks do not establish a complete Governance assessment.",
+      "sources": [
+        {
+          "title": "SBI September quarter governance filing · board and audit committee",
+          "published": "2026-10-28",
+          "url": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_GOVERNANCE_205250_28102026114726_iXBRL_WEB.html"
+        },
+        {
+          "title": "SBI FY26 governance report · statutory board framework",
+          "published": "2026-05-27",
+          "url": "https://sbi.bank.in/documents/17826/0/27052026_SBI%2BSustainability%2BReport%2B2026.pdf#page=32"
+        },
+        {
+          "title": "SBI September quarter financial results and limited review",
+          "published": "2026-11-03",
+          "url": "https://nsearchives.nseindia.com/corporate/SBIN_03112026134649_FR_DSC.pdf#page=1"
+        }
+      ]
+    }
+  ]
+}

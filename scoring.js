@@ -118,6 +118,13 @@ const NJScoring = (() => {
     return (Date.parse(today + "T00:00:00Z") - time) / 86400000;
   }
   const todayIST = () => new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  function reviewedRisk(record = {}, today = todayIST()) {
+    const age = dateAge(record.reviewDate, today);
+    const hasSource = typeof record.riskSource === "string" && !!record.riskSource.trim();
+    if (record.riskVerified === true && hasSource && age !== null && age >= 0 && age <= 100
+      && ["clear","concern","severe"].includes(record.risk)) return record.risk;
+    return "unknown";
+  }
   function evaluate(model, record = {}, today = todayIST()) {
     const p = profiles[model];
     if (!p) throw new Error("Unknown scoring model");
@@ -135,8 +142,7 @@ const NJScoring = (() => {
     const earned = rows.reduce((n,r) => n + (r.points ?? 0), 0);
     const groups = pillars.map((name,i) => ({name, weight:p.weights[i], covered:rows.filter((r)=>r.pillar===i && r.grade!==null).reduce((n,r)=>n+r.weight,0), points:rows.filter((r)=>r.pillar===i).reduce((n,r)=>n+(r.points??0),0)}));
     const complete = coverage >= 80 - 1e-8 && groups.every((g)=>g.covered >= g.weight * 0.5 - 1e-8) && rows.every((r)=>!r.critical || r.grade!==null);
-    const reviewAge = dateAge(record.reviewDate, today);
-    const riskReviewed = ["clear","concern","severe"].includes(record.risk) && record.riskVerified === true && typeof record.riskSource === "string" && !!record.riskSource.trim() && reviewAge !== null && reviewAge >= 0 && reviewAge <= 100;
+    const riskReviewed = reviewedRisk(record, today) !== "unknown";
     const flags = [];
     let cap = 100;
     if (!riskReviewed || !["clear","concern","severe"].includes(record.risk)) { cap = 69; flags.push("Governance / risk review incomplete or stale: capped at 69"); }
@@ -149,6 +155,6 @@ const NJScoring = (() => {
     const band = score === null ? "Insufficient reviewed data" : score >= 85 ? "Exceptional fundamentals" : score >= 70 ? "Strong fundamentals" : score >= 55 ? "Mixed fundamentals" : score >= 40 ? "Weak fundamentals" : "High risk / weak fundamentals";
     return {version, model, rows, groups, coverage:Math.round(coverage*10)/10, earned, score, band, flags, cap, riskReviewed, status:!complete ? "Withheld" : coverage < 100 - 1e-8 || !riskReviewed ? "Provisional" : "Reviewed inputs"};
   }
-  return {version, pillars, profiles, modelFor, grade, evaluate, numeric, todayIST};
+  return {version, pillars, profiles, modelFor, grade, evaluate, numeric, todayIST, reviewedRisk};
 })();
 if (typeof module !== "undefined") module.exports = NJScoring;

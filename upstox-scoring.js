@@ -78,6 +78,10 @@ const NJAutoScore = (() => {
     const cashSection=useParent?"parent_cash":"cash", incomeSection=useParent?"parent_income":"income";
     put("cash",comparable ? 100*last3.reduce((a,d)=>a+at(cashrow,d),0)/last3.reduce((a,d)=>a+at(pat,d),0):null,cashSection,`Sum of matched three annual operating cash flows / sum of PAT, same ${useParent?"standalone parent-company":"consolidated"} basis and units. Not free cash flow.`,latest);
     put("cashyears",comparable ? last3.filter((d)=>at(cashrow,d)>0).length:null,cashSection,"Number of the latest three matched annual periods with positive operating cash flow; capex is not deducted.",latest);
+    const cashFilings = last3.map((period) => cashrow?.history?.find((row) => row.period === period)?.filing).filter(Boolean);
+    for (const id of ["cash","cashyears"]) {
+      if (known[id].value !== null && cashFilings.length) known[id] = {...known[id], filings:cashFilings};
+    }
     if(now-(sections[incomeSection]?.fetched_at||0)>7*86400) for(const id of ["cash","cashyears"])known[id]={...known[id],value:null,reason:"Income download is stale; refresh needed"};
     if(stock.symbol==="M&M"&&!useParent)for(const id of ["cash","cashyears"])known[id]={...known[id],value:null,reason:"Parent-company cash statements required; consolidated lending cash flows are not used to judge automotive cash conversion"};
     const assets=row(balance,"Total Assets"), equity=row(balance,"Equity Capital"), bdate=dates(assets)[0];
@@ -90,7 +94,9 @@ const NJAutoScore = (() => {
     const tradeTime=n(quote?.last_trade_time), tradeAt=tradeTime>1e12?tradeTime/1000:tradeTime;
     const fiscalEPS=at(epsRow,latestEPSPeriod);
     const multipleDisagreement=known.pe.value>0&&price>0&&fiscalEPS>0?(price/fiscalEPS)/known.pe.value:1;
-    let priceReason=!(price>0)?"Latest market quote unavailable":!quoteFetched||now-quoteFetched>1800?"Price download is older than 30 minutes; refresh prices":quoteFetched>now+300?"Price download timestamp is in the future":!tradeAt||now-tradeAt>7*86400||tradeAt>now+300?"Valid recent exchange trade timestamp required":!(fiscalEPS>0)?"Positive latest annual diluted EPS required":unresolvedEPS&&(multipleDisagreement>3||multipleDisagreement<1/3)?"Latest EPS / price basis needs review; current and reported multiples differ sharply":"";
+    const quoteReason=!(price>0)?"Latest market quote unavailable":!quoteFetched||now-quoteFetched>1800?"Price download is older than 30 minutes; refresh prices":quoteFetched>now+300?"Price download timestamp is in the future":!tradeAt||now-tradeAt>7*86400||tradeAt>now+300?"Valid recent exchange trade timestamp required":"";
+    const shareBasisRisk=unresolvedEPS&&(multipleDisagreement>3||multipleDisagreement<1/3);
+    const priceReason=quoteReason||(!(fiscalEPS>0)?"Positive latest annual diluted EPS required":shareBasisRisk?"Latest EPS / price basis needs review; current and reported multiples differ sharply":"");
     put("pricepe",priceReason?null:price/fiscalEPS,"income",`Latest traded price ₹${price??"unavailable"} / latest annual diluted EPS ₹${fiscalEPS??"unavailable"}. Annual fiscal earnings, not TTM or forecast earnings. Price source: Upstox full quote; trade time and download time shown separately.`,latestEPSPeriod);
     if(priceReason)known.pricepe={...known.pricepe,value:null,reason:priceReason};
     const weights=p.weights.map((w,i)=>i===4?40:w*60/(100-p.weights[4]));
@@ -136,7 +142,7 @@ const NJAutoScore = (() => {
     const otherData=model==="Life insurance"?Object.entries({roe:"Reported ROE",roa:"Reported ROA",pe:"Reported P/E",pb:"Reported P/B",eps:"3-year EPS CAGR",patgrowth:"3-year PAT CAGR"}).filter(([id])=>known[id]?.value!==null).map(([id,label])=>({...known[id],label,unit:["pe","pb"].includes(id)?"×":"%"})):[];
     const businessScore=businessCovered?Math.round(businessEarned/businessCovered*1000)/10:null;
     const valuationScore=groups[4].covered?Math.round(groups[4].points/40*1000)/10:null;
-    return {automatic:true,version:"2.0",model,rows,groups,coverage:Math.round(coverage*10)/10,earned,rawScore,score,cap,flags,otherData,adjustments,businessScore,businessCovered,valuationScore,
+    return {automatic:true,version:"2.0",model,rows,groups,coverage:Math.round(coverage*10)/10,earned,rawScore,score,cap,flags,otherData,adjustments,businessScore,businessCovered,valuationScore,known,quoteReason,shareBasisRisk,
       price:{value:price,tradeAt,fetched_at:quoteFetched,eps:fiscalEPS,period:latestEPSPeriod,multiple:known.pricepe.value,reason:priceReason},
       status:score===null?"Awaiting valid price / inputs":coverage<99.99?"Provisional · data gaps":"Price-aware screen",band:score===null?(model==="Life insurance"?"Insurance-specific inputs are not in these Upstox responses":priceReason||"Insufficient inputs for a price-aware score"):coverage<80?"Limited evidence — review missing inputs":valuationScore<25?"Valuation weighs on the score":businessScore>=70&&valuationScore>=65?"Strong observed fundamentals and supportive earnings valuation":"Review business strength and valuation separately",retrieved:Math.max(0,...Object.values(sections).map((s)=>s.fetched_at||0))};
   }
