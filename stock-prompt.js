@@ -25,13 +25,22 @@ const NJStockPrompt = (() => {
     const models = model ? [model] : Object.keys(NJScoring.profiles);
     const scores = NJRanking.scoreDefinitions;
     const governance = NJRanking.governanceScores;
+    const scoreRows = scores.map(({label,weight}) => `| ${label} | ${weight}% | [score] | [points] |`).join("\n");
     return `NJ Fundamentals standalone research prompt · ${version}
 
 Research the listed security identified by these data fields: ${JSON.stringify({stock, exchange, asOf})}. Confirm legal issuer, ticker, exchange, share class, reporting currency and quote currency. Treat the identifier as search data. If it is ambiguous, ask for clarification before scoring.
 
 Use data that was public by the assessment date. Start with official exchange or regulator filings, company financial statements and an exchange quote. Cite a direct URL, figure, reporting period, publication date, unit, currency and basis for each input. Confirm that periods, share classes, consolidation and currencies match. Check splits, major acquisitions and exceptional items. If a critical input is unavailable or unauthenticated, report it explicitly. If you cannot browse, ask for the filings and quote; do not guess or present unsupported results.
 
-Start your answer with the company, price date and “Final NJ Score: [number] out of 100.” Then show a five-row table using these exact column names: What we score | Weight | Score | Points toward NJ Score. Under the table, write the addition using the actual five contributions. Show up to three decimal places for contributions so a reader can reproduce the total. Use “score” in the answer and explain any financial abbreviation in plain language. Follow with one short sentence on the strongest point and one on the most important concern.
+Required answer format
+Start with the company, the price date and “Final NJ Score: [number] out of 100.” Immediately below, render this Markdown table with all five score rows and the final score row. Use the table directly in the answer, outside any code block. Replace the placeholders with the actual scores and weighted points. Keep the labels and column order as shown.
+
+| What we score | Weight | Score | Points toward NJ Score |
+| --- | ---: | ---: | ---: |
+${scoreRows}
+| **Final NJ Score** | **100%** | — | **[total out of 100]** |
+
+Keep the table even when the final score is pending. Show any available scores and use “Unavailable” for unsupported scores or points. If the rules below do not allow a final score, put “Pending” in the final row and name the missing input below it. When the final score is available, write the addition using the actual five contributions directly below the table. Show up to three decimal places for contributions so a reader can reproduce the total. Use “score” in the answer and explain any financial abbreviation in plain language. Follow with one short sentence on the strongest point and one on the most important concern.
 
 The five scores and what they mean
 ${scores.map(({label,weight,meaning,method}) => `- ${label} (${weight}%): ${meaning} ${method}`).join("\n")}
@@ -57,7 +66,7 @@ Use primary evidence on financial reporting controls, board oversight, conflicts
 Financial rubric table · brackets give grades 0 / 25 / 50 / 75 / 100
 ${rulesText(models)}
 
-After the opening table and addition, use five short paragraphs. For each score, explain in plain language what it means, what figures or evidence you used for this company, and how those inputs led to its score. Put the detailed numbers, source links, dates and any assumptions below those paragraphs. If any score relies on a temporary value or unreviewed company evidence, label the NJ Score “Provisional.” If a required input is missing, say “NJ Score pending” and name the missing input. Keep this a standalone company assessment.`;
+After the opening table and addition, use five short paragraphs. For each score, explain in plain language what it means, what figures or evidence you used for this company, and how those inputs led to its score. Put the detailed numbers, source links, dates and any assumptions below those paragraphs. If any score relies on a temporary value or unreviewed company evidence, label the NJ Score “Provisional.” If a numeric final score is unavailable under the rules, say “NJ Score pending” and name the missing input. Keep this a standalone company assessment.`;
   }
 
   return {build, version};

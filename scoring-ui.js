@@ -355,11 +355,11 @@ $("copy-stock-prompt").addEventListener("click",async()=>{
   const message = $("stock-prompt-message");
   try {
     await navigator.clipboard.writeText(prompt.value);
-    message.textContent = "NJ analysis prompt copied.";
+    message.textContent = "NJ prompt copied. Paste it into your preferred AI chatbot.";
   } catch {
     prompt.focus();
     prompt.select();
-    message.textContent = "Prompt selected. Press Ctrl+C or use your device’s Copy command.";
+    message.textContent = "Prompt selected. Press Ctrl+C or use your device’s Copy command, then paste it into your preferred AI chatbot.";
   }
 });
 for(const name of Object.keys(NJScoring.profiles))$("prompt-model").add(new Option(name,name));
