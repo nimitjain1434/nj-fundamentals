@@ -3,6 +3,8 @@ const escape = (v) => String(v ?? "").replaceAll("&","&amp;").replaceAll("<","&l
 const stocks = stockSeeds.map(([symbol,name,sector])=>({symbol,name,sector,model:NJScoring.modelFor({symbol,sector})}));
 const byName = (a,b)=>a.name.localeCompare(b.name);
 const $ = (id)=>document.getElementById(id);
+const filingTools = $("filing-tools");
+filingTools.hidden = Boolean(window.NJ_HOSTED && !window.NJ_LOCAL_PREVIEW);
 const detailBody=$("detail-body"), detail=$("detail"), method=$("method");
 const storageKey=`nj-scoring-v${NJScoring.version}`;
 let records={}, storageError="";
@@ -70,10 +72,12 @@ function render(){
   }).join("");
   $("empty").hidden=visible.length>0;
   $("row-count").textContent=`Showing ${visible.length} of ${results.length} companies`;
-  const figures = new Set(results.flatMap(({final}) => final.pillars.flatMap((item) =>
-    (item.metrics || []).flatMap((metric) => metric.filings || []))));
-  const pendingReviews = results.filter(({final}) => final.governance.risk === "unknown").length;
-  $("filing-status").textContent = filingError || `${figures.size} figures from filings used · ${pendingReviews} Governance reviews pending`;
+  if (!filingTools.hidden) {
+    const figures = new Set(results.flatMap(({final}) => final.pillars.flatMap((item) =>
+      (item.metrics || []).flatMap((metric) => metric.filings || []))));
+    const pendingReviews = results.filter(({final}) => final.governance.risk === "unknown").length;
+    $("filing-status").textContent = filingError || `${figures.size} figures from filings used · ${pendingReviews} Governance reviews pending`;
+  }
 }
 function showManualDetail(s,notice=""){
   const record=recordFor(s),r=NJScoring.evaluate(modelFor(s),record),p=NJScoring.profiles[r.model];
@@ -289,7 +293,6 @@ $("reload-filings").addEventListener("click",async()=>{
   render();
   $("reload-filings").disabled = false;
 });
-$("copy-ai-refresh").hidden = Boolean(window.NJ_HOSTED && !window.NJ_LOCAL_PREVIEW);
 $("copy-ai-refresh").addEventListener("click",async()=>{
   const request = "Refresh missing NJ Fundamentals data. Use .agents/skills/nj-fundamentals-refresh/SKILL.md in the angel-fundamentals app directory. Audit the current Upstox data, research gaps in official filings, update the evidence file, and verify the local scores. Show what was filled and what is still missing.";
   const status = $("ai-refresh-note");

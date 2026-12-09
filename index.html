@@ -26,7 +26,7 @@
   <script src="evidence.js?v=1" defer></script>
   <script src="nj-ranking.js?v=5" defer></script>
   <script src="stock-prompt.js?v=3" defer></script>
-  <script src="scoring-ui.js?v=11" defer></script>
+  <script src="scoring-ui.js?v=12" defer></script>
   <script src="upstox.js?v=3" defer></script>
   <style>
     .moneycandle-credit {
@@ -115,8 +115,14 @@
       </div>
       <div class="demo-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v4m0-6.5v.2"/></svg><span><strong>NJ Score adds five weighted scores.</strong> Select an ⓘ to learn what a column means. Open any scorecard to see the calculation.</span></div>
       <div class="data-actions"><button type="button" id="refresh-prices">Refresh latest prices</button><span id="price-score-status" class="data-meta" role="status">Prices load automatically.</span></div>
-      <div class="data-actions"><button type="button" id="reload-filings">Reload filing data</button><button type="button" id="copy-ai-refresh" hidden>Copy AI refresh request</button><span id="filing-status" class="data-meta" role="status"></span></div>
-      <p id="ai-refresh-note" class="data-meta" role="status" hidden></p>
+      <div id="filing-tools" hidden>
+        <div class="data-actions">
+          <button type="button" id="reload-filings">Reload filing data</button>
+          <button type="button" id="copy-ai-refresh">Copy AI refresh request</button>
+          <span id="filing-status" class="data-meta" role="status"></span>
+        </div>
+        <p id="ai-refresh-note" class="data-meta" role="status" hidden></p>
+      </div>
       <p id="automatic-score-status" class="data-meta" role="status">Loading saved Upstox data… No data entry required.</p>
       <div class="table-card">
         <div class="controls">
