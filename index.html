@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare Nifty 50 companies using the NJ Score, a rating out of 100 that combines company fundamentals and future prospects.">
   <title>NJ Fundamental Score (NFS)</title>
+  <script data-ga4-measurement-id="G-1LH6RNTNRX">
+    (() => {
+      const measurementId = document.currentScript.dataset.ga4MeasurementId;
+      if (!/^G-[A-Z0-9]+$/.test(measurementId) || location.hostname !== 'njfundamentals.moneycandle.in') return;
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId);
+
+      const tag = document.createElement('script');
+      tag.async = true;
+      tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+      document.head.append(tag);
+    })();
+  </script>
   <script>
     const launchUrl = new URL(window.location.href);
     if (launchUrl.searchParams.has('njview')) {
